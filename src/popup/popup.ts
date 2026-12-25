@@ -17,6 +17,9 @@ async function savePrefs(prefs: Preferences): Promise<void> {
 }
 
 async function init(): Promise<void> {
+  const versionEl = document.getElementById('version');
+  if (versionEl) versionEl.textContent = `v${chrome.runtime.getManifest().version}`;
+
   const prefs = await loadPrefs();
 
   // Set initial values

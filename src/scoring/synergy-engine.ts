@@ -1,6 +1,5 @@
-import { Card, CardEvaluation, Tag, PlayerState } from '../types/index.js';
-import { clamp } from '../shared/utils.js';
-import { normalizeName } from '../shared/utils.js';
+import { Card, CardEvaluation, Tag } from '../types';
+import { clamp, normalizeName } from '../shared/utils.js';
 
 /**
  * Calculate tag synergy modifier based on player's existing tags.
@@ -70,14 +69,16 @@ export function playedCardSynergyModifier(
 ): { value: number; reason: string } {
   if (playedCards.length === 0) return { value: 0, reason: 'No played cards yet' };
 
-  const playedSet = new Set(playedCards.map(normalizeName));
+  const playedSet = new Set(playedCards.map(normalizeName).filter(Boolean));
+  if (playedSet.size === 0) return { value: 0, reason: 'No recognizable played cards yet' };
   let mod = 0;
   const matchedSynergies: string[] = [];
   const matchedAnti: string[] = [];
 
   // Check positive synergies
   for (const synName of evaluation.synergies) {
-    if (playedSet.has(normalizeName(synName))) {
+    const norm = normalizeName(synName);
+    if (norm && playedSet.has(norm)) {
       mod += 5;
       matchedSynergies.push(synName);
     }
@@ -85,7 +86,8 @@ export function playedCardSynergyModifier(
 
   // Check anti-synergies
   for (const antiName of evaluation.antiSynergies ?? []) {
-    if (playedSet.has(normalizeName(antiName))) {
+    const norm = normalizeName(antiName);
+    if (norm && playedSet.has(norm)) {
       mod -= 5;
       matchedAnti.push(antiName);
     }

@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Smoke-check dist/
+        run: |
+          for f in \
+            dist/manifest.json \
+            dist/content/main.js \
+            dist/content/page-bridge.js \
+            dist/background/service-worker.js \
+            dist/popup/popup.js \
+            dist/popup/popup.html \
+            dist/styles/overlay.css; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required build output: $f" >&2
+              exit 1
+            fi
+          done
+          echo "dist/ smoke check passed."
+
+      - name: Package dist/ into zip
+        run: |
+          VERSION="${{ github.ref_name }}"
+          zip -r "bga-tm-advisor-${VERSION}.zip" dist/
+          echo "ASSET=bga-tm-advisor-${VERSION}.zip" >> "$GITHUB_ENV"
+
+      - name: Upload zip to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" "${{ env.ASSET }}" --clobber

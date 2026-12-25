@@ -168,9 +168,12 @@ export interface PlayerState {
 export interface ScoringResult {
   cardId: number;
   cardName: string;
+  localizedName?: string;
   tier: Tier;
   baseScore: number;
   contextScore: number;
+  reasoning?: string;
+  synergies?: string[];
   modifiers: ScoringModifier[];
 }
 

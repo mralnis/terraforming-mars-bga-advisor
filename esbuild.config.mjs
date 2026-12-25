@@ -1,22 +1,10 @@
 import * as esbuild from 'esbuild';
 import { copyFileSync, mkdirSync, cpSync } from 'fs';
+import { buildOptions as sharedOptions } from './esbuild.options.mjs';
 
 const isWatch = process.argv.includes('--watch');
 
-const buildOptions = {
-  entryPoints: {
-    'content/main': 'src/content/main.ts',
-    'content/page-bridge': 'src/content/page-bridge.ts',
-    'background/service-worker': 'src/background/service-worker.ts',
-    'popup/popup': 'src/popup/popup.ts',
-  },
-  bundle: true,
-  outdir: 'dist',
-  format: 'esm',
-  sourcemap: true,
-  target: 'chrome120',
-  minify: !isWatch,
-};
+const buildOptions = { ...sharedOptions, minify: !isWatch };
 
 async function build() {
   // Build TypeScript

@@ -35,13 +35,3 @@ export const TIER_ORDER: Record<string, number> = {
   D: 4,
   F: 5,
 };
-
-// Tier colors
-export const TIER_COLORS: Record<string, string> = {
-  S: '#d4a017',
-  A: '#2e7d32',
-  B: '#1565c0',
-  C: '#f9a825',
-  D: '#e65100',
-  F: '#b71c1c',
-};
