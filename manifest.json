@@ -23,6 +23,12 @@
         "*://boardgamearena.com/*",
         "*://*.boardgamearena.com/*"
       ],
+      "exclude_matches": [
+        "*://boardgamearena.com/frame.html*",
+        "*://boardgamearena.com/*/frame.html*",
+        "*://*.boardgamearena.com/frame.html*",
+        "*://*.boardgamearena.com/*/frame.html*"
+      ],
       "js": ["content/page-bridge.js"],
       "run_at": "document_idle",
       "world": "MAIN",
@@ -33,10 +39,25 @@
         "*://boardgamearena.com/*",
         "*://*.boardgamearena.com/*"
       ],
+      "exclude_matches": [
+        "*://boardgamearena.com/frame.html*",
+        "*://boardgamearena.com/*/frame.html*",
+        "*://*.boardgamearena.com/frame.html*",
+        "*://*.boardgamearena.com/*/frame.html*"
+      ],
       "js": ["content/main.js"],
       "css": ["styles/overlay.css"],
       "run_at": "document_idle",
       "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["styles/overlay.css"],
+      "matches": [
+        "*://boardgamearena.com/*",
+        "*://*.boardgamearena.com/*"
+      ]
     }
   ],
   "icons": {

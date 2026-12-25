@@ -15,7 +15,9 @@
  */
 
 const BRIDGE_ATTR = 'data-tm-advisor-bridge';
+const BRIDGE_INIT_FLAG = '__tmAdvisorBridgeInitialized';
 const TICK_MS = 800;
+const MAX_EMPTY_TICKS = 20;
 
 interface TokenType {
   name?: string;
@@ -24,8 +26,11 @@ interface CardInfo {
   discount_cost?: number;
 }
 
+function isUtilityFrame(url: string): boolean {
+  return /\/frame\.html(?:[?#]|$)/i.test(url);
+}
+
 function buildSnapshot(): string | null {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const g = (window as any).gameui;
   const gd = g?.gamedatas;
   if (!g || !gd) return null;
@@ -72,19 +77,44 @@ function buildSnapshot(): string | null {
   });
 }
 
-let lastSnapshot = '';
+(function initBridge(): void {
+  const win = globalThis as unknown as Record<string, unknown>;
+  if (win[BRIDGE_INIT_FLAG]) return;
+  if (isUtilityFrame(window.location.href)) return;
+  win[BRIDGE_INIT_FLAG] = true;
 
-function tick(): void {
-  try {
-    const snapshot = buildSnapshot();
-    if (snapshot && snapshot !== lastSnapshot) {
-      document.documentElement.setAttribute(BRIDGE_ATTR, snapshot);
-      lastSnapshot = snapshot;
+  let lastSnapshot = '';
+  let emptyTicks = 0;
+  let timer: number | null = null;
+
+  const stop = () => {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
     }
-  } catch {
-    // Never let bridge errors surface into the page.
-  }
-}
+  };
 
-tick();
-setInterval(tick, TICK_MS);
+  const tick = (): void => {
+    try {
+      const snapshot = buildSnapshot();
+      if (snapshot) {
+        emptyTicks = 0;
+        if (snapshot !== lastSnapshot) {
+          document.documentElement.setAttribute(BRIDGE_ATTR, snapshot);
+          lastSnapshot = snapshot;
+        }
+      } else {
+        emptyTicks++;
+        if (emptyTicks >= MAX_EMPTY_TICKS && !document.getElementById('game_play_area')) {
+          stop();
+        }
+      }
+    } catch {
+      // Never let bridge errors surface into the page.
+    }
+  };
+
+  tick();
+  timer = window.setInterval(tick, TICK_MS);
+  window.addEventListener('pagehide', stop, { once: true });
+})();

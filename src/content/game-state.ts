@@ -1,5 +1,6 @@
-import { GameState, PlayerState, GamePhase, Tag, BridgeState } from '../types/index.js';
+import { GameState, PlayerState, GamePhase, Tag, BridgeState } from '../types';
 import { getCardById, getCardByName } from '../data/cards.js';
+import { resolveCanonicalCardName } from '../shared/card-id.js';
 
 /**
  * BGA Terraforming Mars game state scraper.
@@ -151,19 +152,14 @@ function scrapeTableau(
   const tableau = document.getElementById(`tableau_${color}`);
   if (!tableau) return { playedCards, corporation };
 
-  const resolveName = (elementId: string): string | null => {
-    const fromBridge = bridge?.names?.[elementId];
-    if (fromBridge) {
-      // Canonicalize BGA spelling to our DB spelling so synergy lists match
-      return getCardByName(fromBridge)?.name ?? fromBridge;
-    }
-    const internalId = elementIdToInternalId(elementId);
-    if (internalId !== null) return getCardById(internalId)?.name ?? null;
-    return null;
-  };
+  const resolveName = (elementId: string): string | null =>
+    resolveCanonicalCardName(elementId, bridge?.names?.[elementId] ?? null, {
+      byId: getCardById,
+      byName: getCardByName,
+    });
 
   for (const el of tableau.querySelectorAll<HTMLElement>('[id^="card_"]')) {
-    if (el.id.includes('_help')) continue;
+    if (el.id.includes('_help') || el.id.endsWith('_tt')) continue;
     if (el.id.startsWith('card_corp_')) {
       corporation = resolveName(el.id) ?? corporation;
     } else if (el.id.startsWith('card_main_') || el.id.startsWith('card_prelude_')) {
@@ -173,21 +169,6 @@ function scrapeTableau(
   }
 
   return { playedCards, corporation };
-}
-
-/** Minimal element-id → internal-id mapping for tableau resolution. */
-function elementIdToInternalId(elementId: string): number | null {
-  const corp = elementId.match(/^card_corp_(\d+)$/);
-  if (corp) return 1000 + parseInt(corp[1], 10);
-  const prelude = elementId.match(/^card_prelude_P(\d+)$/);
-  if (prelude) return 2000 + parseInt(prelude[1], 10);
-  const main = elementId.match(/^card_main_(\d+)$/);
-  if (main) return parseInt(main[1], 10);
-  const coloniesProject = elementId.match(/^card_main_C(\d+)$/);
-  if (coloniesProject) return 3000 + parseInt(coloniesProject[1], 10);
-  const preludeProject = elementId.match(/^card_main_P(\d+)$/);
-  if (preludeProject) return 2000 + parseInt(preludeProject[1], 10);
-  return null;
 }
 
 function emptyPlayerState(): PlayerState {

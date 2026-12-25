@@ -1,4 +1,4 @@
-import { Card, CardEvaluation, Tier, Tag } from '../types/index.js';
+import { Card, CardEvaluation, Tier } from '../types';
 import { normalizeName } from '../shared/utils.js';
 import { ALL_CARDS, EVALUATIONS } from './cards-generated.js';
 
@@ -43,7 +43,8 @@ export function getCardById(id: number): Card | undefined {
 
 export function getCardByName(name: string): Card | undefined {
   const norm = normalizeName(name);
-  return cardByName.get(norm) ?? cardByName.get(NAME_ALIASES[norm] ?? '');
+  if (!norm) return undefined;
+  return cardByName.get(norm) ?? (NAME_ALIASES[norm] ? cardByName.get(NAME_ALIASES[norm]) : undefined);
 }
 
 export function getEvaluationById(id: number): CardEvaluation | undefined {
@@ -51,7 +52,9 @@ export function getEvaluationById(id: number): CardEvaluation | undefined {
 }
 
 export function getEvaluationByName(name: string): CardEvaluation | undefined {
-  return evalByName.get(normalizeName(name));
+  const norm = normalizeName(name);
+  if (!norm) return undefined;
+  return evalByName.get(norm);
 }
 
 export function getAllCards(): Card[] {

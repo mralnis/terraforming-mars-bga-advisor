@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node esbuild.config.mjs",
     "watch": "node esbuild.config.mjs --watch",
-    "clean": "rm -rf dist"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "clean": "rm -rf dist dist-test"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.43",

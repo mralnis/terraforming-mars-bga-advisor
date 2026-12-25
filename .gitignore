@@ -4,6 +4,7 @@ node_modules/
 # build output (rebuild with `npm run build`; load-unpacked points here)
 dist/
 dist-dev/
+dist-test/
 
 # third-party datasets downloaded for ratings verification — refetch via
 # docs/RATINGS-VERIFICATION-PLAN.md, do not redistribute

@@ -1,5 +1,5 @@
-import { Card, CardEvaluation, GameState, PlayerState, ScoringResult, ScoringModifier, Tag, CardType, GamePhase } from '../types/index.js';
-import { clamp } from '../shared/utils.js';
+import { Card, GameState, PlayerState, ScoringResult, ScoringModifier, Tag, CardType, GamePhase } from '../types';
+import { clamp, scoreToTier } from '../shared/utils.js';
 import { getStaticRating } from './static-ratings.js';
 import { timingModifier } from './timing-model.js';
 import { tagSynergyModifier, playedCardSynergyModifier } from './synergy-engine.js';
@@ -44,19 +44,16 @@ export function scoreCard(
   const contextScore = clamp(evaluation.baseScore + totalMod, 0, 100);
 
   // Determine tier from context score
-  const tier =
-    contextScore >= 90 ? 'S' :
-    contextScore >= 75 ? 'A' :
-    contextScore >= 60 ? 'B' :
-    contextScore >= 40 ? 'C' :
-    contextScore >= 20 ? 'D' : 'F';
+  const tier = scoreToTier(contextScore);
 
   return {
     cardId: card.id,
     cardName: card.name,
-    tier: tier as 'S' | 'A' | 'B' | 'C' | 'D' | 'F',
+    tier,
     baseScore: evaluation.baseScore,
     contextScore,
+    reasoning: evaluation.reasoning || undefined,
+    synergies: evaluation.synergies,
     modifiers,
   };
 }
